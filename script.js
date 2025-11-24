@@ -142,6 +142,114 @@ async function carregarProdutosDestaque() {
 }
 
 // =========================
+// Funções de Cadastro e Login
+// =========================
+
+async function cadastrarUsuario(event) {
+    if (event) event.preventDefault();
+    
+    const nome = document.getElementById('nome').value;
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+    const telefone = document.getElementById('telefone').value;
+    const endereco = document.getElementById('endereco').value;
+
+    console.log('📝 Tentando cadastrar:', { nome, email, telefone });
+
+    try {
+        const response = await fetch('http://localhost:5000/api/cadastro', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                nome: nome,
+                email: email,
+                senha: senha,
+                telefone: telefone,
+                endereco: endereco
+            })
+        });
+
+        const resultado = await response.json();
+        console.log('📨 Resposta do servidor:', resultado);
+
+        if (resultado.success) {
+            alert('✅ Cadastro realizado com sucesso! Faça login para continuar.');
+            // Redireciona para login ou limpa o formulário
+            if (event) event.target.reset();
+            window.location.href = 'login.html';
+        } else {
+            alert('❌ Erro no cadastro: ' + resultado.error);
+        }
+    } catch (error) {
+        console.error('💥 Erro ao cadastrar:', error);
+        alert('❌ Erro de conexão com o servidor');
+    }
+}
+
+// Função de Login
+async function fazerLogin(event) {
+    if (event) event.preventDefault();
+    
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+
+    console.log('🔐 Tentando login:', email);
+
+    try {
+        const response = await fetch('http://localhost:5000/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                email: email,
+                senha: senha
+            })
+        });
+
+        const resultado = await response.json();
+        console.log('📨 Resposta do login:', resultado);
+
+        if (resultado.success) {
+            alert('✅ Login realizado com sucesso!');
+            // Salva usuário no localStorage
+            localStorage.setItem('usuarioLogado', JSON.stringify(resultado.usuario));
+            // Redireciona para home
+            window.location.href = 'index.html';
+        } else {
+            alert('❌ Erro no login: ' + resultado.error);
+        }
+    } catch (error) {
+        console.error('💥 Erro no login:', error);
+        alert('❌ Erro de conexão com o servidor');
+    }
+}
+
+// Verificar se usuário está logado
+function verificarLogin() {
+    const usuario = JSON.parse(localStorage.getItem('usuarioLogado'));
+    if (usuario) {
+        console.log('👤 Usuário logado:', usuario.nome);
+        // Atualizar interface para mostrar usuário logado
+        const loginBtn = document.getElementById('login-btn');
+        if (loginBtn) {
+            loginBtn.innerHTML = `👋 ${usuario.nome} | Sair`;
+            loginBtn.onclick = fazerLogout;
+        }
+    }
+    return usuario;
+}
+
+// Função de Logout
+function fazerLogout() {
+    localStorage.removeItem('usuarioLogado');
+    alert('👋 Logout realizado com sucesso!');
+    window.location.href = 'index.html';
+}
+
+// =========================
 // Funções do Carrinho
 // =========================
 
