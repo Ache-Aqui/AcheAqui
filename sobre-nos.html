@@ -1,0 +1,165 @@
+<!DOCTYPE html> 
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ache Aqui - Sobre Nós</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" alt="Logo Ache Aqui" class="logo" />
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="carrinho.html">Carrinho</a>
+      <a href="contato.html">Contato</a>
+      <a href="sobre-nos.html">Sobre Nós</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Sobre Nós</h1>
+
+    <!-- Logo dentro do conteúdo -->
+    <div style="text-align: center; margin: 20px 0;">
+      <img src="images/logo.png" alt="Logo Ache Aqui" style="width: 180px;">
+    </div>
+
+    <p>
+      Ache Aqui é seu novo e-commerce para 2025, trazendo os melhores produtos para casa, cozinha, ferramentas, tecnologia, banheiro, lavanderia, sala, quarto, viagem e pets.
+      Nosso compromisso é facilitar sua vida oferecendo produtos de qualidade com ótimo preço e atendimento personalizado.
+    </p>
+  </main>
+
+  <footer>
+    <p>© 2025 Ache Aqui. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+// FUNÇÃO PARA ATUALIZAR HEADER EM TODAS AS PÁGINAS - TEXTO BRANCO
+function atualizarHeaderUsuario() {
+    const usuarioJSON = localStorage.getItem('usuarioLogado');
+    const header = document.querySelector('header');
+    
+    if (!header) {
+        console.log('❌ Header não encontrado');
+        return;
+    }
+    
+    // Remove área de usuário existente
+    const userAreaExistente = header.querySelector('.user-area');
+    if (userAreaExistente) {
+        userAreaExistente.remove();
+    }
+    
+    // Cria nova área de usuário
+    const userArea = document.createElement('div');
+    userArea.className = 'user-area';
+    userArea.style.cssText = `
+        margin-left: auto; 
+        display: flex; 
+        align-items: center; 
+        gap: 15px;
+        padding: 0 20px;
+    `;
+    
+    if (usuarioJSON) {
+        try {
+            const usuario = JSON.parse(usuarioJSON);
+            userArea.innerHTML = `
+                <span style="color: white; font-weight: 500;">Olá, ${usuario.nome}</span>
+                <button onclick="logout()" style="
+                    background: #ffffff; 
+                    color: #007bff; 
+                    border: 1px solid #ffffff; 
+                    padding: 8px 16px; 
+                    border-radius: 4px; 
+                    cursor: pointer;
+                    font-size: 14px;
+                    font-weight: 500;
+                    transition: all 0.3s;
+                " onmouseover="this.style.background='#007bff'; this.style.color='white'" 
+                  onmouseout="this.style.background='#ffffff'; this.style.color='#007bff'">
+                    Sair
+                </button>
+            `;
+        } catch (e) {
+            // Se der erro ao ler o usuário, mostra opções de login
+            userArea.innerHTML = `
+                <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+                <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+            `;
+        }
+    } else {
+        // Usuário não logado
+        userArea.innerHTML = `
+            <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+            <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+        `;
+    }
+    
+    // Adiciona ao header (depois do nav)
+    const nav = header.querySelector('nav');
+    if (nav) {
+        header.insertBefore(userArea, nav.nextSibling);
+    } else {
+        header.appendChild(userArea);
+    }
+    
+    console.log('✅ Header atualizado - texto branco');
+}
+
+// FUNÇÃO DE LOGOUT PARA TODAS AS PÁGINAS
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.removeItem('usuarioLogado');
+        localStorage.removeItem('carrinho');
+        localStorage.removeItem('produtoPendente');
+        alert('👋 Você saiu da sua conta.');
+        window.location.href = 'index.html';
+    }
+}
+
+// FUNÇÃO PARA ATUALIZAR CONTADOR DO CARRINHO
+function atualizarContadorCarrinho() {
+    const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+    const totalItens = Object.values(carrinho).reduce((total, item) => total + item.quantidade, 0);
+    
+    let contador = document.querySelector('.contador-carrinho');
+    const linkCarrinho = document.querySelector('a[href="carrinho.html"]');
+    
+    if (linkCarrinho && !contador) {
+        contador = document.createElement('span');
+        contador.className = 'contador-carrinho';
+        contador.style.cssText = `
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            margin-left: 5px;
+        `;
+        linkCarrinho.appendChild(contador);
+    }
+    
+    if (contador) {
+        contador.textContent = totalItens;
+        contador.style.display = totalItens > 0 ? 'inline-block' : 'none';
+    }
+}
+
+// EXECUTA EM TODAS AS PÁGINAS QUANDO CARREGAM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔄 Inicializando header dinâmico...');
+    atualizarHeaderUsuario();
+    atualizarContadorCarrinho();
+});
+
+// Torna as funções globais
+window.atualizarHeaderUsuario = atualizarHeaderUsuario;
+window.logout = logout;
+window.atualizarContadorCarrinho = atualizarContadorCarrinho;
+  </script>
+</body>
+</html>

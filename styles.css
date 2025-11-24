@@ -1,0 +1,231 @@
+/* Estilos gerais do corpo da página */
+body {
+  font-family: Arial, sans-serif; /* Fonte limpa e legível */
+  margin: 0;
+  padding: 0;
+  background: #f1f1f1; /* Fundo cinza claro */
+  color: #333; /* Texto escuro */
+}
+
+/* Estilo do cabeçalho */
+header {
+  background: #004080; /* Azul escuro */
+  color: white;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+}
+
+/* Logo no cabeçalho */
+header .logo {
+  height: 50px;
+  margin-right: 20px;
+}
+
+/* Links de navegação */
+nav a {
+  color: white;
+  margin-right: 15px;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+/* Hover nos links */
+nav a:hover {
+  text-decoration: underline;
+}
+
+/* Área principal */
+main {
+  padding: 20px;
+  max-width: 1200px;
+  margin: auto;
+  background: white; /* Fundo branco para o conteúdo */
+}
+
+/* Container da lista de produtos - grid flexível */
+.produtos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* Ajusta colunas automaticamente */
+  gap: 20px; /* Espaço entre produtos */
+}
+
+/* Cada produto individual */
+.produtos-lista article {
+  background: #fafafa;
+  border: 1px solid #ddd;
+  padding: 15px;
+  text-align: center;
+  border-radius: 8px; /* Canto arredondado */
+}
+
+/* Imagem do produto */
+.produtos-lista img {
+  width: 100%;
+  height: 150px;
+  object-fit: contain; /* Mantém proporção da imagem */
+  margin-bottom: 10px;
+}
+
+/* Estilo do botão/link */
+.btn {
+  display: inline-block;
+  background: #004080;
+  color: white;
+  padding: 10px 15px;
+  text-decoration: none;
+  margin-top: 15px;
+  border-radius: 5px;
+}
+
+/* Hover para o botão/link */
+.btn:hover {
+  background: #003366;
+}
+
+/* Rodapé */
+footer {
+  background: #004080;
+  color: white;
+  text-align: center;
+  padding: 15px 0;
+  margin-top: 30px;
+}
+/* Estilo para itens individuais no carrinho */
+.item-carrinho {
+  border: 1px solid #ddd;
+  background: #fafafa;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+/* Botão adicionar ao carrinho */
+.btn-add-carrinho {
+  background-color: #004080;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s ease;
+}
+
+.btn-add-carrinho:hover {
+  background-color: #003366;
+}
+/* ===== separação de categorias dentro da grid sem alterar HTML ===== */
+
+/* garante layout em grid (já deve existir, repetido por segurança) */
+.produtos-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+/* faz o <h2> de categoria ocupar toda a largura da grid */
+.produtos-lista h2 {
+  grid-column: 1 / -1;          /* ocupa todas as colunas */
+  margin: 48px 0 18px;          /* espaço acima e abaixo do título */
+  padding-left: 8px;
+  font-size: 1.6rem;
+  color: #0048ff;
+  position: relative;
+}
+
+/* linha decorativa sob o título (opcional, estilo Magalu) */
+.produtos-lista h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 4px;
+  background: #007bff;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+
+/* garante que o primeiro produto após cada título tenha distância extra (segurança) */
+.produtos-lista h2 + article {
+  margin-top: 6px; /* já existe gap, isto só ajusta visual se necessário */
+}
+
+/* espaçamento maior entre o último produto de uma categoria e o próximo título:
+   usamos um seletor que adiciona gap visual entre blocos, evitando alterações HTML */
+.produtos-lista article + h2 {
+  margin-top: 48px; /* quando um h2 aparece depois de um article, aumenta a distância */
+}
+
+/* opcional: reforçar que os <article> não "grudem" no título em mobile */
+@media (max-width: 600px) {
+  .produtos-lista h2 { margin: 36px 0 12px; font-size: 1.3rem; }
+  .produtos-lista h2::after { width: 48px; height: 3px; }
+}
+/* Espaço extra no final da página Produtos */
+.pagina-produtos {
+  margin-bottom: 40px;
+}
+
+.contador-carrinho {
+  background: #ff4444;
+  color: white;
+  border-radius: 50%;
+  padding: 2px 6px;
+  font-size: 12px;
+  margin-left: 5px;
+  display: none;
+}
+
+.btn-add-carrinho:not(.usuario-logado) {
+    background: #ffc107;
+    color: #000;
+}
+
+.btn-add-carrinho:not(.usuario-logado):hover {
+    background: #e0a800;
+}
+
+/* Estilos para o header dinâmico */
+.user-area {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-area a {
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s;
+}
+
+.user-area a:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+.user-area button {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s;
+}
+
+.user-area button:hover {
+    background: #545b62;
+}
+
+.contador-carrinho {
+    background: #ff4444;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    margin-left: 5px;
+}

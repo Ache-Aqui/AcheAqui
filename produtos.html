@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Todos os Produtos - Ache Aqui</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .categoria-section {
+      margin: 40px 0;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+    }
+    
+    .categoria-titulo {
+      color: #333;
+      border-bottom: 3px solid #007bff;
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+      font-size: 24px;
+    }
+    
+    .produtos-lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    
+    .produto-card {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      width: 280px;
+      text-align: center;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    
+    .produto-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .btn-add-carrinho {
+      background: #007bff !important;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 10px;
+      width: 100%;
+      transition: background 0.3s;
+    }
+    
+    .btn-add-carrinho:hover {
+      background: #0056b3 !important;
+    }
+    
+    .preco {
+      color: #007bff;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 15px 0;
+    }
+    
+    .estoque {
+      color: #28a745;
+      font-weight: bold;
+    }
+    
+    .sem-produtos {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Cabeçalho com logo e menu -->
+  <header>
+    <img src="images/logo.png" alt="Logo Ache Aqui" class="logo" />
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="carrinho.html">Carrinho</a>
+      <a href="contato.html">Contato</a>
+      <a href="sobre-nos.html">Sobre Nós</a>
+    </nav>
+  </header>
+
+  <main style="padding: 20px;">
+    <h1 style="text-align: center; margin-bottom: 30px;">Todos os Produtos</h1>
+    
+    <div id="produtos-container">
+      <p class="sem-produtos">🔄 Carregando produtos do banco de dados...</p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© 2025 Ache Aqui. Todos os direitos reservados.</p>
+  </footer>
+
+<script>
+    // FUNÇÃO PARA CARREGAR TODOS OS PRODUTOS ORGANIZADOS POR CATEGORIA
+    async function carregarTodosProdutos() {
+      console.log('🚀 Iniciando carregamento de TODOS os produtos...');
+      
+      const container = document.getElementById('produtos-container');
+      if (!container) {
+        console.error('❌ Container não encontrado');
+        return;
+      }
+
+      try {
+        console.log('📦 Fazendo request para a API...');
+        const response = await fetch('http://127.0.0.1:5000/api/produtos');
+        console.log('✅ Response status:', response.status);
+        
+        const data = await response.json();
+        console.log('📊 Dados recebidos:', data);
+        
+        if (data.success && data.data.length > 0) {
+          console.log(`🎉 ${data.data.length} produtos encontrados`);
+          
+          // ORGANIZAR PRODUTOS POR CATEGORIA
+          const produtosPorCategoria = {};
+          
+          data.data.forEach(produto => {
+            if (!produtosPorCategoria[produto.nome_categoria]) {
+              produtosPorCategoria[produto.nome_categoria] = [];
+            }
+            produtosPorCategoria[produto.nome_categoria].push(produto);
+          });
+          
+          console.log('📂 Categorias encontradas:', Object.keys(produtosPorCategoria));
+          
+          // CRIAR HTML ORGANIZADO POR CATEGORIA
+          let html = '';
+          
+          Object.keys(produtosPorCategoria).forEach(categoria => {
+            const produtosDaCategoria = produtosPorCategoria[categoria];
+            
+            html += `
+              <section class="categoria-section">
+                <h2 class="categoria-titulo">${categoria} (${produtosDaCategoria.length} produtos)</h2>
+                <div class="produtos-lista">
+            `;
+            
+            produtosDaCategoria.forEach(produto => {
+              html += `
+                <div class="produto-card">
+                  <h3>${produto.nome_produto}</h3>
+                  <p><strong>Categoria:</strong> ${produto.nome_categoria}</p>
+                  <p style="color: #555; margin: 10px 0; font-size: 14px; height: 60px; overflow: hidden;">${produto.descricao}</p>
+                  <p class="preco">R$ ${produto.preco}</p>
+                  <p class="estoque">Estoque: ${produto.estoque} unidades</p>
+                  <button class="btn-add-carrinho" 
+                          onclick="adicionarAoCarrinho(${produto.id_produto}, '${produto.nome_produto.replace(/'/g, "\\'")}', ${produto.preco})">
+                    🛒 Adicionar ao Carrinho
+                  </button>
+                </div>
+              `;
+            });
+            
+            html += `
+                </div>
+              </section>
+            `;
+          });
+          
+          container.innerHTML = html;
+          console.log('✅ TODOS os produtos organizados por categoria!');
+          
+        } else {
+          container.innerHTML = '<p class="sem-produtos">Nenhum produto encontrado no banco de dados.</p>';
+        }
+        
+      } catch (error) {
+        console.error('💥 Erro:', error);
+        container.innerHTML = `
+          <div style="color: red; text-align: center; padding: 40px;">
+            <p>Erro ao carregar produtos: ${error.message}</p>
+            <p><small>Verifique se o servidor Python está rodando</small></p>
+            <button onclick="carregarTodosProdutos()" style="padding: 10px 20px; margin: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer;">
+              🔄 Tentar Novamente
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // FUNÇÃO DO CARRINHO (a mesma do index)
+
+    function adicionarAoCarrinho(id, nome, preco) {
+    console.log('🛒 Tentativa de adicionar ao carrinho:', nome);
+    
+    // VERIFICA SE O USUÁRIO ESTÁ LOGADO
+    const usuario = JSON.parse(localStorage.getItem('usuarioLogado'));
+    
+    if (!usuario) {
+        console.log('❌ Usuário não logado - redirecionando para login...');
+        
+        // Salva o produto que tentou adicionar para depois do login
+        const produtoPendente = {
+            id: id,
+            nome: nome,
+            preco: preco,
+            origem: window.location.href
+        };
+        localStorage.setItem('produtoPendente', JSON.stringify(produtoPendente));
+        
+        // Mostra mensagem e redireciona para login
+        alert(`🔐 Para adicionar "${nome}" ao carrinho, faça login primeiro.`);
+        window.location.href = 'login.html';
+        return;
+    }
+    
+    // SE CHEGOU AQUI, USUÁRIO ESTÁ LOGADO - ADICIONA NORMALMENTE
+    console.log('✅ Usuário logado - adicionando ao carrinho...');
+    
+    let carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+    
+    if (carrinho[id]) {
+        carrinho[id].quantidade += 1;
+        console.log(`➕ Quantidade aumentada para: ${carrinho[id].quantidade}`);
+    } else {
+        carrinho[id] = {
+            nome: nome,
+            preco: parseFloat(preco),
+            quantidade: 1
+        };
+        console.log('🆕 Novo produto adicionado ao carrinho');
+    }
+    
+    localStorage.setItem('carrinho', JSON.stringify(carrinho));
+    console.log('💾 Carrinho salvo:', carrinho);
+    
+    // Feedback visual
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #28a745;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 5px;
+        z-index: 1000;
+        font-size: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    `;
+    toast.innerHTML = `✅ <strong>"${nome}"</strong> adicionado ao carrinho!`;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        if (document.body.contains(toast)) {
+            document.body.removeChild(toast);
+        }
+    }, 3000);
+    
+    atualizarContadorCarrinho();
+}
+    function adicionarAoCarrinho(id, nome, preco) {
+      console.log('🛒 Adicionando ao carrinho:', nome);
+      
+      let carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      
+      if (carrinho[id]) {
+        carrinho[id].quantidade += 1;
+        console.log(`➕ Quantidade aumentada para: ${carrinho[id].quantidade}`);
+      } else {
+        carrinho[id] = {
+          nome: nome,
+          preco: parseFloat(preco),
+          quantidade: 1
+        };
+        console.log('🆕 Novo produto adicionado ao carrinho');
+      }
+      
+      localStorage.setItem('carrinho', JSON.stringify(carrinho));
+      console.log('💾 Carrinho salvo:', carrinho);
+      
+      // FEEDBACK VISUAL MELHORADO
+      const toast = document.createElement('div');
+      toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #28a745;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 5px;
+        z-index: 1000;
+        font-size: 14px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        animation: slideIn 0.3s ease-out;
+      `;
+      toast.innerHTML = `✅ <strong>"${nome}"</strong> adicionado ao carrinho!`;
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        if (document.body.contains(toast)) {
+          toast.style.animation = 'slideOut 0.3s ease-in';
+          setTimeout(() => {
+            if (document.body.contains(toast)) {
+              document.body.removeChild(toast);
+            }
+          }, 300);
+        }
+      }, 3000);
+      
+      atualizarContadorCarrinho();
+    }
+
+    // FUNÇÃO PARA ATUALIZAR CONTADOR DO CARRINHO
+    function atualizarContadorCarrinho() {
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      const totalItens = Object.values(carrinho).reduce((total, item) => total + item.quantidade, 0);
+      
+      console.log(`🔢 Total de itens no carrinho: ${totalItens}`);
+      
+      let contador = document.querySelector('.contador-carrinho');
+      if (!contador) {
+        const linkCarrinho = document.querySelector('a[href="carrinho.html"]');
+        if (linkCarrinho) {
+          contador = document.createElement('span');
+          contador.className = 'contador-carrinho';
+          contador.style.cssText = `
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            margin-left: 5px;
+          `;
+          linkCarrinho.appendChild(contador);
+        }
+      }
+      
+      if (contador) {
+        contador.textContent = totalItens;
+        contador.style.display = totalItens > 0 ? 'inline-block' : 'none';
+      }
+    }
+
+    // ANIMAÇÕES CSS
+    const style = document.createElement('style');
+    style.textContent = `
+      @keyframes slideIn {
+        from { transform: translateX(100%); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+      }
+      @keyframes slideOut {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(100%); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+
+    // EXECUTA QUANDO A PÁGINA CARREGA
+    console.log('📄 Página PRODUTOS carregada - executando script...');
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🎯 DOM pronto - carregando TODOS os produtos...');
+      carregarTodosProdutos();
+      atualizarContadorCarrinho();
+    });
+
+    // FUNÇÃO PARA ATUALIZAR HEADER EM TODAS AS PÁGINAS
+// FUNÇÃO PARA ATUALIZAR HEADER EM TODAS AS PÁGINAS - TEXTO BRANCO
+function atualizarHeaderUsuario() {
+    const usuarioJSON = localStorage.getItem('usuarioLogado');
+    const header = document.querySelector('header');
+    
+    if (!header) {
+        console.log('❌ Header não encontrado');
+        return;
+    }
+    
+    // Remove área de usuário existente
+    const userAreaExistente = header.querySelector('.user-area');
+    if (userAreaExistente) {
+        userAreaExistente.remove();
+    }
+    
+    // Cria nova área de usuário
+    const userArea = document.createElement('div');
+    userArea.className = 'user-area';
+    userArea.style.cssText = `
+        margin-left: auto; 
+        display: flex; 
+        align-items: center; 
+        gap: 15px;
+        padding: 0 20px;
+    `;
+    
+    if (usuarioJSON) {
+        try {
+            const usuario = JSON.parse(usuarioJSON);
+            userArea.innerHTML = `
+                <span style="color: white; font-weight: 500;">Olá, ${usuario.nome}</span>
+                <button onclick="logout()" style="
+                    background: #ffffff; 
+                    color: #007bff; 
+                    border: 1px solid #ffffff; 
+                    padding: 8px 16px; 
+                    border-radius: 4px; 
+                    cursor: pointer;
+                    font-size: 14px;
+                    font-weight: 500;
+                    transition: all 0.3s;
+                " onmouseover="this.style.background='#007bff'; this.style.color='white'" 
+                  onmouseout="this.style.background='#ffffff'; this.style.color='#007bff'">
+                    Sair
+                </button>
+            `;
+        } catch (e) {
+            // Se der erro ao ler o usuário, mostra opções de login
+            userArea.innerHTML = `
+                <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+                <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+            `;
+        }
+    } else {
+        // Usuário não logado
+        userArea.innerHTML = `
+            <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+            <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+        `;
+    }
+    
+    // Adiciona ao header (depois do nav)
+    const nav = header.querySelector('nav');
+    if (nav) {
+        header.insertBefore(userArea, nav.nextSibling);
+    } else {
+        header.appendChild(userArea);
+    }
+    
+    console.log('✅ Header atualizado - texto branco');
+}
+
+// FUNÇÃO DE LOGOUT PARA TODAS AS PÁGINAS
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.removeItem('usuarioLogado');
+        localStorage.removeItem('carrinho');
+        localStorage.removeItem('produtoPendente');
+        alert('👋 Você saiu da sua conta.');
+        window.location.href = 'index.html';
+    }
+}
+
+// FUNÇÃO PARA ATUALIZAR CONTADOR DO CARRINHO
+function atualizarContadorCarrinho() {
+    const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+    const totalItens = Object.values(carrinho).reduce((total, item) => total + item.quantidade, 0);
+    
+    let contador = document.querySelector('.contador-carrinho');
+    const linkCarrinho = document.querySelector('a[href="carrinho.html"]');
+    
+    if (linkCarrinho && !contador) {
+        contador = document.createElement('span');
+        contador.className = 'contador-carrinho';
+        contador.style.cssText = `
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            margin-left: 5px;
+        `;
+        linkCarrinho.appendChild(contador);
+    }
+    
+    if (contador) {
+        contador.textContent = totalItens;
+        contador.style.display = totalItens > 0 ? 'inline-block' : 'none';
+    }
+}
+
+// EXECUTA EM TODAS AS PÁGINAS QUANDO CARREGAM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔄 Inicializando header dinâmico...');
+    atualizarHeaderUsuario();
+    atualizarContadorCarrinho();
+});
+
+// Torna as funções globais
+window.atualizarHeaderUsuario = atualizarHeaderUsuario;
+window.logout = logout;
+window.atualizarContadorCarrinho = atualizarContadorCarrinho;
+
+    // Torna as funções disponíveis globalmente
+    window.adicionarAoCarrinho = adicionarAoCarrinho;
+    window.atualizarContadorCarrinho = atualizarContadorCarrinho;
+    window.carregarTodosProdutos = carregarTodosProdutos;
+</script>
+</body>
+</html>

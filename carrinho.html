@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ache Aqui - Carrinho</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script defer src="script.js"></script>
+  <style>
+    .item-carrinho {
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      padding: 20px;
+      margin: 15px 0;
+      background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .controles-quantidade {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0;
+    }
+    
+    .controles-quantidade button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .btn-remover {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    
+    #btn-limpar-carrinho {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-right: 10px;
+    }
+    
+    #btn-finalizar-compra {
+      background: #28a745;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    
+    .carrinho-vazio {
+      text-align: center;
+      padding: 40px;
+      color: #666;
+      font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="images/logo.png" alt="Logo Ache Aqui" class="logo" />
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="produtos.html">Produtos</a>
+      <a href="carrinho.html">Carrinho</a>
+      <a href="contato.html">Contato</a>
+      <a href="sobre-nos.html">Sobre Nós</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Seu Carrinho</h1>
+
+    <section id="lista-carrinho">
+      <!-- Produtos adicionados serão exibidos aqui -->
+    </section>
+
+    <p id="total-carrinho"><strong>Total: R$ 0,00</strong></p>
+
+    <button id="btn-limpar-carrinho">Limpar Carrinho</button>
+    <button id="btn-finalizar-compra">Finalizar Compra</button>
+  </main>
+
+  <footer>
+    <p>© 2025 Ache Aqui. Todos os direitos reservados.</p>
+  </footer>
+
+  <script>
+    // FUNÇÕES ESPECÍFICAS PARA A PÁGINA DO CARRINHO
+    console.log('🛒 Iniciando página do carrinho...');
+
+    function carregarCarrinho() {
+      console.log('📦 Carregando itens do carrinho...');
+      
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      const lista = document.getElementById('lista-carrinho');
+      const totalElem = document.getElementById('total-carrinho');
+      
+      if (!lista) {
+        console.error('❌ Elemento lista-carrinho não encontrado');
+        return;
+      }
+
+      lista.innerHTML = '';
+      let total = 0;
+      let temItens = false;
+
+      // Percorre todos os itens do carrinho
+      for (const id in carrinho) {
+        temItens = true;
+        const item = carrinho[id];
+        const subtotal = item.preco * item.quantidade;
+        total += subtotal;
+
+        const itemHTML = `
+          <div class="item-carrinho">
+            <h3>${item.nome}</h3>
+            <p><strong>Preço unitário:</strong> R$ ${item.preco.toFixed(2)}</p>
+            <div class="controles-quantidade">
+              <button onclick="alterarQuantidade('${id}', -1)">−</button>
+              <span><strong>Quantidade:</strong> ${item.quantidade}</span>
+              <button onclick="alterarQuantidade('${id}', 1)">+</button>
+            </div>
+            <p><strong>Subtotal:</strong> R$ ${subtotal.toFixed(2)}</p>
+            <button class="btn-remover" onclick="removerDoCarrinho('${id}')">
+              🗑️ Remover Item
+            </button>
+          </div>
+        `;
+        
+        lista.innerHTML += itemHTML;
+      }
+
+      // Se não tem itens, mostra mensagem
+      if (!temItens) {
+        lista.innerHTML = `
+          <div class="carrinho-vazio">
+            <p>🛒 Seu carrinho está vazio</p>
+            <p><a href="index.html">Voltar para a loja</a></p>
+          </div>
+        `;
+      }
+
+      function finalizarCompra() {
+    const usuario = JSON.parse(localStorage.getItem('usuarioLogado'));
+    const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+    
+    // Verifica se está logado
+    if (!usuario) {
+        alert('🔐 Para finalizar a compra, você precisa estar logado.\n\nRedirecionando para login...');
+        window.location.href = 'login.html';
+        return;
+    }
+    
+    // Verifica se o carrinho está vazio
+    if (Object.keys(carrinho).length === 0) {
+        alert('🛒 Seu carrinho está vazio!');
+        return;
+    }
+    
+    const total = calcularTotal();
+    const confirmar = confirm(
+        `🎉 Confirmar compra?\n\n` +
+        `👤 Cliente: ${usuario.nome}\n` +
+        `📦 Itens: ${Object.keys(carrinho).length} produtos\n` +
+        `💰 Valor total: R$ ${total.toFixed(2)}\n\n` +
+        `Seu pedido chegará em até 3 dias úteis.`
+    );
+    
+    if (confirmar) {
+        // Aqui você pode salvar a compra no banco de dados
+        alert('✅ Compra realizada com sucesso!\n\nAcompanhe seu pedido pelo email.');
+        localStorage.removeItem('carrinho');
+        carregarCarrinho();
+        atualizarContadorCarrinho();
+    }
+}
+      // Atualiza o total
+      if (totalElem) {
+        totalElem.innerHTML = `<strong>Total: R$ ${total.toFixed(2)}</strong>`;
+      }
+      
+      console.log('✅ Carrinho carregado:', carrinho);
+    }
+
+    function alterarQuantidade(id, mudanca) {
+      console.log(`🔢 Alterando quantidade do item ${id}: ${mudanca}`);
+      
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      
+      if (carrinho[id]) {
+        carrinho[id].quantidade += mudanca;
+        
+        // Remove o item se a quantidade for zero ou menos
+        if (carrinho[id].quantidade <= 0) {
+          delete carrinho[id];
+          console.log('🗑️ Item removido do carrinho');
+        }
+        
+        localStorage.setItem('carrinho', JSON.stringify(carrinho));
+        carregarCarrinho();
+        
+        // Feedback visual
+        if (mudanca > 0) {
+          alert('✅ Quantidade aumentada!');
+        } else if (mudanca < 0 && carrinho[id]) {
+          alert('✅ Quantidade diminuída!');
+        }
+      }
+    }
+
+    function removerDoCarrinho(id) {
+      console.log(`🗑️ Removendo item ${id} do carrinho`);
+      
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      const itemNome = carrinho[id]?.nome;
+      
+      delete carrinho[id];
+      localStorage.setItem('carrinho', JSON.stringify(carrinho));
+      
+      carregarCarrinho();
+      
+      if (itemNome) {
+        alert(`🗑️ "${itemNome}" removido do carrinho!`);
+      }
+    }
+
+    function limparCarrinho() {
+      console.log('🧹 Limpando todo o carrinho...');
+      
+      const confirmar = confirm('Tem certeza que deseja limpar todo o carrinho?');
+      if (confirmar) {
+        localStorage.removeItem('carrinho');
+        alert('🛒 Carrinho limpo!');
+        carregarCarrinho();
+      }
+    }
+
+    function finalizarCompra() {
+      console.log('💰 Finalizando compra...');
+      
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      
+      if (Object.keys(carrinho).length === 0) {
+        alert('🛒 Seu carrinho está vazio!');
+        return;
+      }
+      
+      const confirmar = confirm(
+        `🎉 Confirmar compra?\n\n` +
+        `📦 Seu pedido chegará em até 3 dias úteis.\n` +
+        `💰 Valor total: R$ ${calcularTotal().toFixed(2)}`
+      );
+      
+      if (confirmar) {
+        localStorage.removeItem('carrinho');
+        alert('✅ Compra realizada com sucesso!\n\nAcompanhe seu pedido pelo email.');
+        carregarCarrinho();
+      }
+    }
+
+    function calcularTotal() {
+      const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+      let total = 0;
+      
+      for (const id in carrinho) {
+        const item = carrinho[id];
+        total += item.preco * item.quantidade;
+      }
+      
+      return total;
+    }
+
+    // CONFIGURA OS EVENTOS QUANDO A PÁGINA CARREGA
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('🎯 DOM do carrinho carregado');
+      
+      // Carrega os itens do carrinho
+      carregarCarrinho();
+      
+      // Configura os botões
+      const btnLimpar = document.getElementById('btn-limpar-carrinho');
+      const btnFinalizar = document.getElementById('btn-finalizar-compra');
+      
+      if (btnLimpar) {
+        btnLimpar.addEventListener('click', limparCarrinho);
+      }
+      
+      if (btnFinalizar) {
+        btnFinalizar.addEventListener('click', finalizarCompra);
+      }
+    });
+
+    // FUNÇÃO PARA ATUALIZAR HEADER EM TODAS AS PÁGINAS
+// FUNÇÃO PARA ATUALIZAR HEADER EM TODAS AS PÁGINAS - TEXTO BRANCO
+function atualizarHeaderUsuario() {
+    const usuarioJSON = localStorage.getItem('usuarioLogado');
+    const header = document.querySelector('header');
+    
+    if (!header) {
+        console.log('❌ Header não encontrado');
+        return;
+    }
+    
+    // Remove área de usuário existente
+    const userAreaExistente = header.querySelector('.user-area');
+    if (userAreaExistente) {
+        userAreaExistente.remove();
+    }
+    
+    // Cria nova área de usuário
+    const userArea = document.createElement('div');
+    userArea.className = 'user-area';
+    userArea.style.cssText = `
+        margin-left: auto; 
+        display: flex; 
+        align-items: center; 
+        gap: 15px;
+        padding: 0 20px;
+    `;
+    
+    if (usuarioJSON) {
+        try {
+            const usuario = JSON.parse(usuarioJSON);
+            userArea.innerHTML = `
+                <span style="color: white; font-weight: 500;">Olá, ${usuario.nome}</span>
+                <button onclick="logout()" style="
+                    background: #ffffff; 
+                    color: #007bff; 
+                    border: 1px solid #ffffff; 
+                    padding: 8px 16px; 
+                    border-radius: 4px; 
+                    cursor: pointer;
+                    font-size: 14px;
+                    font-weight: 500;
+                    transition: all 0.3s;
+                " onmouseover="this.style.background='#007bff'; this.style.color='white'" 
+                  onmouseout="this.style.background='#ffffff'; this.style.color='#007bff'">
+                    Sair
+                </button>
+            `;
+        } catch (e) {
+            // Se der erro ao ler o usuário, mostra opções de login
+            userArea.innerHTML = `
+                <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+                <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+            `;
+        }
+    } else {
+        // Usuário não logado
+        userArea.innerHTML = `
+            <a href="login.html" style="color: white; text-decoration: none; font-weight: 500;">Entrar</a>
+            <a href="registrar.html" style="color: white; text-decoration: none; font-weight: 500;">Cadastrar</a>
+        `;
+    }
+    
+    // Adiciona ao header (depois do nav)
+    const nav = header.querySelector('nav');
+    if (nav) {
+        header.insertBefore(userArea, nav.nextSibling);
+    } else {
+        header.appendChild(userArea);
+    }
+    
+    console.log('✅ Header atualizado - texto branco');
+}
+
+// FUNÇÃO DE LOGOUT PARA TODAS AS PÁGINAS
+function logout() {
+    if (confirm('Tem certeza que deseja sair?')) {
+        localStorage.removeItem('usuarioLogado');
+        localStorage.removeItem('carrinho');
+        localStorage.removeItem('produtoPendente');
+        alert('👋 Você saiu da sua conta.');
+        window.location.href = 'index.html';
+    }
+}
+
+// FUNÇÃO PARA ATUALIZAR CONTADOR DO CARRINHO
+function atualizarContadorCarrinho() {
+    const carrinho = JSON.parse(localStorage.getItem('carrinho')) || {};
+    const totalItens = Object.values(carrinho).reduce((total, item) => total + item.quantidade, 0);
+    
+    let contador = document.querySelector('.contador-carrinho');
+    const linkCarrinho = document.querySelector('a[href="carrinho.html"]');
+    
+    if (linkCarrinho && !contador) {
+        contador = document.createElement('span');
+        contador.className = 'contador-carrinho';
+        contador.style.cssText = `
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 12px;
+            margin-left: 5px;
+        `;
+        linkCarrinho.appendChild(contador);
+    }
+    
+    if (contador) {
+        contador.textContent = totalItens;
+        contador.style.display = totalItens > 0 ? 'inline-block' : 'none';
+    }
+}
+
+// EXECUTA EM TODAS AS PÁGINAS QUANDO CARREGAM
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('🔄 Inicializando header dinâmico...');
+    atualizarHeaderUsuario();
+    atualizarContadorCarrinho();
+});
+
+// Torna as funções globais
+window.atualizarHeaderUsuario = atualizarHeaderUsuario;
+window.logout = logout;
+window.atualizarContadorCarrinho = atualizarContadorCarrinho;
+
+
+    // Torna as funções disponíveis globalmente para os eventos onclick
+    window.alterarQuantidade = alterarQuantidade;
+    window.removerDoCarrinho = removerDoCarrinho;
+    window.limparCarrinho = limparCarrinho;
+    window.finalizarCompra = finalizarCompra;
+  </script>
+</body>
+</html>
